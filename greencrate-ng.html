@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenCrate — The Operating System for the African Kitchen</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --g900: #0a2e14;
+      --g800: #0f3d1c;
+      --g700: #155c28;
+      --g600: #1e7a38;
+      --g500: #27a04a;
+      --g400: #4dc46a;
+      --g300: #80d895;
+      --g100: #e8f9ed;
+      --g50:  #f4fdf6;
+      --white: #ffffff;
+      --text: #0a2e14;
+      --muted: #4a7a57;
+      --border: #c6e8d0;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Outfit', sans-serif; background: var(--white); color: var(--text); font-weight: 300; overflow-x: hidden; cursor: none; }
+
+    .cursor { position: fixed; pointer-events: none; z-index: 9999; width: 10px; height: 10px; background: var(--g500); border-radius: 50%; transform: translate(-50%,-50%); transition: width .25s, height .25s; }
+    .cursor-ring { position: fixed; pointer-events: none; z-index: 9998; width: 32px; height: 32px; border: 1.5px solid var(--g400); border-radius: 50%; transform: translate(-50%,-50%); opacity: .5; transition: width .3s, height .3s; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 5rem; background: rgba(255,255,255,0.95); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+    .logo { display: flex; align-items: center; gap: .65rem; text-decoration: none; }
+    .logo-svg { width: 42px; height: 42px; flex-shrink: 0; }
+    .logo-wordmark { display: flex; flex-direction: column; line-height: 1; }
+    .logo-name { font-family: 'Fraunces', serif; font-size: 1.25rem; font-weight: 900; color: var(--g800); letter-spacing: -.03em; }
+    .logo-name span { color: var(--g500); }
+    .logo-sub { font-size: .57rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: .875rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--g600); }
+    .nav-cta { background: var(--g600) !important; color: white !important; padding: .6rem 1.4rem; border-radius: 100px; font-weight: 600 !important; transition: background .2s !important; }
+    .nav-cta:hover { background: var(--g700) !important; }
+
+    /* HERO */
+    .hero { min-height: 100vh; background: var(--g800); display: flex; flex-direction: column; justify-content: center; padding: 9rem 5rem 5rem; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M40 0 Q50 20 40 40 Q30 20 40 0Z' fill='none' stroke='rgba(255,255,255,0.04)' stroke-width='1'/%3E%3Cpath d='M0 40 Q20 50 40 40 Q20 30 0 40Z' fill='none' stroke='rgba(255,255,255,0.04)' stroke-width='1'/%3E%3C/svg%3E"); background-size: 80px 80px; }
+    .hero::after { content: ''; position: absolute; right: -80px; bottom: -80px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(39,160,74,0.2) 0%, transparent 68%); border-radius: 50%; pointer-events: none; }
+
+    .hero-badge { display: inline-flex; align-items: center; gap: .5rem; background: rgba(77,196,106,0.14); border: 1px solid rgba(77,196,106,0.3); padding: .4rem 1rem; border-radius: 100px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--g300); width: fit-content; margin-bottom: 2rem; opacity: 0; animation: fadeUp .7s ease forwards .2s; }
+    .badge-dot { width: 6px; height: 6px; background: var(--g400); border-radius: 50%; animation: pulse 2s infinite; }
+
+    .hero-title { font-family: 'Fraunces', serif; font-size: clamp(3rem, 6.5vw, 6rem); line-height: 1.06; letter-spacing: -.03em; font-weight: 900; color: white; max-width: 16ch; opacity: 0; animation: fadeUp .8s ease forwards .4s; }
+    .hero-title .ital { font-style: italic; color: var(--g400); }
+
+    .hero-sub { margin-top: 1.75rem; font-size: 1.05rem; color: rgba(255,255,255,.55); max-width: 46ch; line-height: 1.8; opacity: 0; animation: fadeUp .8s ease forwards .6s; }
+
+    .hero-actions { margin-top: 2.75rem; display: flex; gap: 1rem; align-items: center; opacity: 0; animation: fadeUp .8s ease forwards .8s; }
+    .btn-green { background: var(--g500); color: white; padding: 1rem 2.2rem; border-radius: 100px; text-decoration: none; font-size: .95rem; font-weight: 600; transition: background .2s, transform .2s; }
+    .btn-green:hover { background: var(--g400); transform: translateY(-2px); }
+    .btn-ghost-w { border: 1.5px solid rgba(255,255,255,.2); color: rgba(255,255,255,.7); padding: 1rem 2rem; border-radius: 100px; text-decoration: none; font-size: .95rem; transition: border-color .2s, color .2s; }
+    .btn-ghost-w:hover { border-color: var(--g400); color: var(--g400); }
+
+    .hero-stats { margin-top: 5rem; display: flex; gap: 0; border-top: 1px solid rgba(255,255,255,.1); padding-top: 2.5rem; opacity: 0; animation: fadeUp .8s ease forwards 1s; }
+    .hero-stat { flex: 1; padding-right: 3rem; border-right: 1px solid rgba(255,255,255,.1); margin-right: 3rem; }
+    .hero-stat:last-child { border-right: none; margin-right: 0; }
+    .stat-val { font-family: 'Fraunces', serif; font-size: 2.5rem; color: var(--g400); font-weight: 700; line-height: 1; }
+    .stat-desc { font-size: .78rem; color: rgba(255,255,255,.38); margin-top: .4rem; line-height: 1.6; }
+
+    .hero-visual { position: absolute; right: 5rem; top: 50%; transform: translateY(-50%); opacity: 0; animation: fadeInRight 1s ease forwards 1.1s; }
+    .crate-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.13); border-radius: 20px; padding: 2rem; width: 300px; backdrop-filter: blur(20px); }
+    .crate-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; }
+    .crate-title-txt { font-family: 'Fraunces', serif; font-size: 1rem; color: white; }
+    .crate-sub-txt { font-size: .7rem; color: var(--muted); margin-top: .2rem; }
+    .crate-badge-tag { background: rgba(77,196,106,.25); color: var(--g300); font-size: .62rem; padding: .25rem .6rem; border-radius: 100px; letter-spacing: .07em; }
+    .crate-items { display: flex; flex-direction: column; gap: .7rem; }
+    .crate-item { display: flex; align-items: center; justify-content: space-between; padding: .7rem; background: rgba(255,255,255,.06); border-radius: 10px; font-size: .8rem; }
+    .ci-left { display: flex; align-items: center; gap: .55rem; }
+    .ci-name { color: rgba(255,255,255,.82); }
+    .ci-farm { font-size: .67rem; color: var(--muted); }
+    .ci-status { font-size: .62rem; color: var(--g400); background: rgba(77,196,106,.1); padding: .2rem .5rem; border-radius: 100px; }
+    .crate-footer { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid rgba(255,255,255,.08); display: flex; justify-content: space-between; }
+    .cf-label { font-size: .7rem; color: var(--muted); }
+    .cf-val { font-size: .85rem; color: var(--g400); font-weight: 500; }
+    .float-tag { position: absolute; border-radius: 12px; padding: .7rem 1rem; font-size: .75rem; font-weight: 500; box-shadow: 0 8px 28px rgba(0,0,0,.3); animation: float 3s ease-in-out infinite; color: white; }
+    .ft1 { top: -18px; right: -18px; background: var(--g600); }
+    .ft2 { bottom: -14px; left: -22px; background: var(--g700); animation-delay: 1.5s; }
+
+    /* SHARED */
+    .section { padding: 7rem 5rem; }
+    .s-label { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--g500); margin-bottom: .9rem; font-weight: 600; }
+    .s-title { font-family: 'Fraunces', serif; font-size: clamp(2rem, 3.5vw, 3rem); line-height: 1.12; letter-spacing: -.025em; color: var(--text); font-weight: 900; margin-bottom: 1.25rem; }
+    .s-body { font-size: 1rem; color: var(--muted); line-height: 1.8; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .75s ease, transform .75s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* PROBLEM */
+    .problem { background: var(--g50); }
+    .prob-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: center; }
+    .prob-cards { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+    .prob-card { background: white; border-left: 3px solid var(--g500); border-radius: 0 12px 12px 0; padding: 1.25rem 1.5rem; display: flex; gap: 1.2rem; }
+    .prob-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: .1rem; }
+    .prob-card h4 { font-size: .9rem; font-weight: 600; margin-bottom: .3rem; }
+    .prob-card p { font-size: .82rem; color: var(--muted); line-height: 1.65; }
+    .stat-block { background: var(--g800); border-radius: 20px; padding: 3rem; }
+    .big-stat { font-family: 'Fraunces', serif; font-size: 5rem; font-weight: 900; color: var(--g400); line-height: 1; margin-bottom: .5rem; }
+    .big-stat-lbl { font-size: .9rem; color: rgba(255,255,255,.5); margin-bottom: 2.5rem; line-height: 1.65; }
+    .mini-stats { display: flex; gap: 2rem; }
+    .msv { font-family: 'Fraunces', serif; font-size: 2rem; color: var(--g300); font-weight: 700; }
+    .msl { font-size: .72rem; color: rgba(255,255,255,.38); margin-top: .2rem; }
+
+    /* SOLUTION */
+    .solution { background: white; }
+    .sol-intro { text-align: center; max-width: 580px; margin: 0 auto 5rem; }
+    .pillars { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; }
+    .pillar { background: var(--g50); border-radius: 16px; padding: 2.5rem 2rem; border-bottom: 3px solid transparent; transition: border-color .3s, transform .3s, box-shadow .3s; }
+    .pillar:hover { border-color: var(--g500); transform: translateY(-6px); box-shadow: 0 16px 50px rgba(39,160,74,.1); }
+    .pillar-num { font-family: 'Fraunces', serif; font-size: 3.5rem; color: var(--border); font-weight: 900; line-height: 1; margin-bottom: 1.25rem; }
+    .pillar-icon { font-size: 2rem; margin-bottom: .9rem; }
+    .pillar h3 { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: .65rem; }
+    .pillar p { font-size: .83rem; color: var(--muted); line-height: 1.7; }
+    .pillar-tag { margin-top: 1.4rem; font-size: .68rem; letter-spacing: .07em; text-transform: uppercase; color: var(--g600); font-weight: 600; }
+
+    /* MARKET */
+    .market { background: var(--g900); }
+    .market .s-label { color: var(--g400); }
+    .market .s-title { color: white; }
+    .market-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 4rem; }
+    .mcard { border-radius: 16px; padding: 2.5rem; position: relative; overflow: hidden; }
+    .mcard-b2c { background: linear-gradient(135deg, var(--g800), #0a2e14); border: 1px solid rgba(77,196,106,.2); }
+    .mcard-b2b { background: linear-gradient(135deg, #1a3520, #253d18); border: 1px solid rgba(77,196,106,.15); }
+    .mcard-label { font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; font-weight: 600; margin-bottom: .9rem; color: var(--g400); }
+    .mcard-title { font-family: 'Fraunces', serif; font-size: 1.5rem; color: white; margin-bottom: .7rem; font-weight: 700; }
+    .mcard-desc { font-size: .875rem; color: rgba(255,255,255,.45); line-height: 1.7; margin-bottom: 2rem; }
+    .mtags { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .mtag { font-size: .72rem; padding: .3rem .8rem; border-radius: 100px; background: rgba(77,196,106,.1); color: var(--g400); }
+    .mcard-wm { position: absolute; bottom: 1.5rem; right: 2rem; font-family: 'Fraunces', serif; font-size: 5rem; font-weight: 900; color: rgba(255,255,255,.04); line-height: 1; }
+    .districts { margin-top: 1.75rem; padding-top: 1.75rem; border-top: 1px solid rgba(255,255,255,.07); }
+    .dlabel { font-size: .68rem; color: rgba(255,255,255,.25); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .65rem; }
+    .dlist { display: flex; gap: .45rem; flex-wrap: wrap; }
+    .dtag { font-size: .75rem; color: rgba(255,255,255,.5); background: rgba(255,255,255,.06); padding: .22rem .65rem; border-radius: 100px; }
+
+    /* ROADMAP */
+    .roadmap { background: var(--g50); }
+    .phases { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 4rem; }
+    .phase { padding: 3rem 2.5rem; background: white; border-right: 1px solid var(--border); transition: background .3s; }
+    .phase:last-child { border-right: none; }
+    .phase:hover { background: var(--g50); }
+    .phase-tag { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; padding: .28rem .75rem; border-radius: 100px; margin-bottom: 1.5rem; width: fit-content; background: rgba(39,160,74,.1); color: var(--g600); }
+    .phase-num { font-family: 'Fraunces', serif; font-size: .95rem; font-weight: 700; color: var(--muted); margin-bottom: .4rem; }
+    .phase h3 { font-family: 'Fraunces', serif; font-size: 1.4rem; color: var(--text); font-weight: 700; margin-bottom: .9rem; }
+    .phase p { font-size: .84rem; color: var(--muted); line-height: 1.7; }
+    .milestones { margin-top: 1.4rem; display: flex; flex-direction: column; gap: .5rem; }
+    .milestone { display: flex; align-items: center; gap: .55rem; font-size: .8rem; color: var(--text); }
+    .milestone::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--g500); flex-shrink: 0; }
+
+    /* MOAT */
+    .moat { background: white; }
+    .moat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; margin-top: 4rem; }
+    .moat-card { padding: 2rem 1.75rem; border-radius: 14px; border: 1px solid var(--border); transition: border-color .3s, box-shadow .3s, background .3s; }
+    .moat-card:hover { border-color: var(--g500); box-shadow: 0 8px 30px rgba(39,160,74,.09); background: var(--g50); }
+    .moat-icon { font-size: 2rem; margin-bottom: 1.1rem; }
+    .moat-card h4 { font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: .45rem; }
+    .moat-card p { font-size: .82rem; color: var(--muted); line-height: 1.7; }
+
+    /* CTA */
+    .cta { background: var(--g700); padding: 8rem 5rem; position: relative; overflow: hidden; }
+    .cta::before { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(255,255,255,0.07)'/%3E%3C/svg%3E"); background-size: 60px 60px; }
+    .cta-inner { max-width: 640px; position: relative; }
+    .cta .s-label { color: var(--g300); }
+    .cta .s-title { color: white; }
+    .cta .s-title em { font-style: italic; color: var(--g300); }
+    .cta-body { font-size: 1rem; color: rgba(255,255,255,.55); line-height: 1.8; margin: 1.5rem 0 3rem; max-width: 44ch; }
+    .cta-form { display: flex; max-width: 460px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 100px; overflow: hidden; }
+    .cta-form input { flex: 1; background: transparent; border: none; outline: none; padding: 1rem 1.5rem; color: white; font-family: 'Outfit', sans-serif; font-size: .9rem; }
+    .cta-form input::placeholder { color: rgba(255,255,255,.3); }
+    .cta-form button { background: white; color: var(--g700); border: none; padding: 1rem 1.75rem; font-family: 'Outfit', sans-serif; font-size: .9rem; font-weight: 600; cursor: pointer; border-radius: 100px; transition: background .2s; }
+    .cta-form button:hover { background: var(--g100); }
+    .cta-note { font-size: .76rem; color: rgba(255,255,255,.3); margin-top: .9rem; }
+
+    /* FOOTER */
+    footer { background: var(--g900); padding: 4rem 5rem 3rem; border-top: 1px solid rgba(255,255,255,.06); }
+    .footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 3rem; padding-bottom: 3rem; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .footer-brand { max-width: 260px; }
+    .footer-tagline { font-size: .82rem; color: rgba(255,255,255,.3); line-height: 1.7; margin-top: .9rem; }
+    .footer-links { display: flex; gap: 4rem; }
+    .footer-col h5 { font-size: .67rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.28); margin-bottom: .9rem; font-weight: 500; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+    .footer-col a { font-size: .84rem; color: rgba(255,255,255,.45); text-decoration: none; transition: color .2s; }
+    .footer-col a:hover { color: var(--g400); }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .footer-copy, .footer-loc { font-size: .76rem; color: rgba(255,255,255,.18); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeInRight { from { opacity:0; transform:translateY(-50%) translateX(28px); } to { opacity:1; transform:translateY(-50%) translateX(0); } }
+    @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.4; transform:scale(.75); } }
+    @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-9px); } }
+
+    @media (max-width: 1100px) {
+      nav { padding: 1.1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hero, .section, .cta, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .hero { padding-top: 8rem; }
+      .hero-visual { display: none; }
+      .prob-grid, .market-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+      .pillars, .phases { grid-template-columns: 1fr; }
+      .phase { border-right: none; border-bottom: 1px solid var(--border); }
+      .moat-grid { grid-template-columns: 1fr 1fr; }
+      .hero-stats { flex-direction: column; gap: 1.5rem; }
+      .hero-stat { border-right: none; border-bottom: 1px solid rgba(255,255,255,.1); padding-bottom: 1.5rem; margin-right: 0; }
+      .hero-stat:last-child { border-bottom: none; padding-bottom: 0; }
+      .footer-top { flex-direction: column; gap: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="logo" href="#">
+    <svg class="logo-svg" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer rounded-square background -->
+      <rect width="42" height="42" rx="10" fill="#e8f9ed"/>
+      <!-- Crate body -->
+      <rect x="6" y="22" width="30" height="14" rx="3" fill="#1e7a38"/>
+      <!-- Crate vertical slats -->
+      <line x1="15" y1="22" x2="15" y2="36" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+      <line x1="27" y1="22" x2="27" y2="36" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+      <!-- Crate horizontal mid-slat -->
+      <line x1="6" y1="29" x2="36" y2="29" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+      <!-- Stem up from crate -->
+      <path d="M21 22 L21 13" stroke="#27a04a" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- Left leaf -->
+      <path d="M21 17 C18 14 13 14 12 17 C13.5 20 18.5 19 21 17Z" fill="#4dc46a"/>
+      <!-- Right leaf -->
+      <path d="M21 14 C24 11 29 11 30 14 C28.5 17 23.5 16 21 14Z" fill="#27a04a"/>
+      <!-- Crate handle arc -->
+      <path d="M14 22 C14 17 28 17 28 22" stroke="#155c28" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div class="logo-wordmark">
+      <div class="logo-name">Green<span>Crate</span></div>
+      <div class="logo-sub">Farm to Fork · Abuja</div>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#problem">The Problem</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#market">Market</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#join" class="nav-cta">Join Waitlist</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge"><div class="badge-dot"></div>Now accepting pilot subscribers · Abuja, Nigeria</div>
+  <h1 class="hero-title">The Operating System for the <span class="ital">African Kitchen</span></h1>
+  <p class="hero-sub">GreenCrate delivers farm-fresh, pot-ready foodstuffs bi-weekly to urban households and businesses — bypassing chaotic markets through direct farm partnerships and circular, zero-waste logistics.</p>
+  <div class="hero-actions">
+    <a href="#join" class="btn-green">Join the Waitlist</a>
+    <a href="#solution" class="btn-ghost-w">How it works</a>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="stat-val">6hrs</div><div class="stat-desc">Saved weekly per household from market runs</div></div>
+    <div class="hero-stat"><div class="stat-val">40%</div><div class="stat-desc">Post-harvest loss eliminated through direct logistics</div></div>
+    <div class="hero-stat"><div class="stat-val">300%</div><div class="stat-desc">Price volatility our subscription shields you from</div></div>
+    <div class="hero-stat"><div class="stat-val">0</div><div class="stat-desc">Single-use plastics — fully circular crate system</div></div>
+  </div>
+
+  <div class="hero-visual">
+    <div style="position:relative;">
+      <div class="float-tag ft1">🌿 Eco-certified crate</div>
+      <div class="crate-card">
+        <div class="crate-header">
+          <div><div class="crate-title-txt">This Week's Crate</div><div class="crate-sub-txt">Abuja Alpha — June 2025</div></div>
+          <div class="crate-badge-tag">POT-READY</div>
+        </div>
+        <div class="crate-items">
+          <div class="crate-item"><div class="ci-left"><span style="font-size:1.1rem">🥩</span><div><div class="ci-name">Goat Meat (Butchered)</div><div class="ci-farm">Kuje Farm Cluster</div></div></div><div class="ci-status">Vacuum-sealed</div></div>
+          <div class="crate-item"><div class="ci-left"><span style="font-size:1.1rem">🍅</span><div><div class="ci-name">Roma Tomatoes</div><div class="ci-farm">Nasarawa Growers Co.</div></div></div><div class="ci-status">Pre-washed</div></div>
+          <div class="crate-item"><div class="ci-left"><span style="font-size:1.1rem">🫑</span><div><div class="ci-name">Tatashe & Peppers</div><div class="ci-farm">FCT Pepper Belt</div></div></div><div class="ci-status">Pre-washed</div></div>
+          <div class="crate-item"><div class="ci-left"><span style="font-size:1.1rem">🧅</span><div><div class="ci-name">Red Onions</div><div class="ci-farm">Kebbi State Cooperative</div></div></div><div class="ci-status">Sorted</div></div>
+        </div>
+        <div class="crate-footer">
+          <div><div class="cf-label">Next delivery</div><div class="cf-val">Tuesday, 7–10 AM</div></div>
+          <div><div class="cf-label">Cold chain</div><div class="cf-val">✓ Intact</div></div>
+        </div>
+      </div>
+      <div class="float-tag ft2">📦 Crate collected & sanitised</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="section problem" id="problem">
+  <div class="prob-grid">
+    <div>
+      <p class="s-label reveal">The Problem</p>
+      <h2 class="s-title reveal">Africa's food supply chain is broken</h2>
+      <p class="s-body reveal">In Abuja and across Nigeria's urban centres, buying food is an exhausting ordeal. Open markets are chaotic, prices swing wildly, and the environmental cost is enormous. Restaurants can't build reliable businesses on unreliable supply.</p>
+      <div class="prob-cards">
+        <div class="prob-card reveal"><div class="prob-icon">🏙️</div><div><h4>Time Poverty for Consumers</h4><p>Urban professionals lose 6+ hours weekly to chaotic open markets — time they simply can't afford.</p></div></div>
+        <div class="prob-card reveal"><div class="prob-icon">🏨</div><div><h4>Unstable B2B Supply</h4><p>Restaurants and hotels face daily sourcing inconsistency and crippling middleman inflation eating into margins.</p></div></div>
+        <div class="prob-card reveal"><div class="prob-icon">🌍</div><div><h4>Environmental Toll</h4><p>40% of produce lost to post-harvest spoilage. Single-use plastic packaging ends up in drains and waterways.</p></div></div>
+      </div>
+    </div>
+    <div class="stat-block reveal">
+      <div class="big-stat">40%</div>
+      <div class="big-stat-lbl">of all produce grown in Nigeria is lost to post-harvest spoilage before it ever reaches a plate. We're fixing the entire chain.</div>
+      <div class="mini-stats">
+        <div><div class="msv">300%</div><div class="msl">Price volatility<br>in open markets</div></div>
+        <div><div class="msv">6hrs</div><div class="msl">Lost weekly<br>per household</div></div>
+        <div><div class="msv">0</div><div class="msl">Plastics in<br>our system</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section class="section solution" id="solution">
+  <div class="sol-intro">
+    <p class="s-label reveal">Our Solution</p>
+    <h2 class="s-title reveal" style="text-align:center">We sell time, not just groceries</h2>
+    <p class="s-body reveal" style="text-align:center">A bi-weekly subscription delivering farm-fresh, pot-ready food in proprietary reusable eco-crates — direct from farm clusters to your door.</p>
+  </div>
+  <div class="pillars">
+    <div class="pillar reveal">
+      <div class="pillar-num">01</div>
+      <div class="pillar-icon">🤝</div>
+      <h3>Direct Farm Sourcing</h3>
+      <p>We partner directly with farmer clusters in the FCT and surrounding states, eliminating the middleman and locking in stable, fair prices for everyone.</p>
+      <div class="pillar-tag">↗ Price stability for subscribers</div>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">02</div>
+      <div class="pillar-icon">🔪</div>
+      <h3>Processing Excellence</h3>
+      <p>Meat is professionally butchered and vacuum-sealed. Vegetables are cleaned and sorted. Everything arrives pot-ready — no prep needed, just cook.</p>
+      <div class="pillar-tag">↗ 6 hrs saved per household weekly</div>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">03</div>
+      <div class="pillar-icon">♻️</div>
+      <h3>Circular Logistics</h3>
+      <p>Our proprietary reusable eco-crate eliminates single-use plastics, maintains cold chain integrity, and is collected, sanitised, and redeployed on every run.</p>
+      <div class="pillar-tag">↗ Zero single-use plastic waste</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section class="section market" id="market">
+  <p class="s-label reveal">Market Opportunity</p>
+  <h2 class="s-title reveal">Dual revenue.<br>One resilient engine.</h2>
+  <div class="market-grid">
+    <div class="mcard mcard-b2c reveal">
+      <div class="mcard-label">B2C · Households</div>
+      <div class="mcard-title">Abuja's Busy Professionals</div>
+      <div class="mcard-desc">Recurring subscription revenue from the fast-growing urban middle class. Concentrated in Gwarinpa, Wuse II, Maitama, and Asokoro — where demand for food traceability and convenience has never been higher.</div>
+      <div class="mtags"><span class="mtag">Recurring Revenue</span><span class="mtag">High Retention</span><span class="mtag">Brand Loyalty</span></div>
+      <div class="districts"><div class="dlabel">Target districts</div><div class="dlist"><span class="dtag">Gwarinpa</span><span class="dtag">Wuse II</span><span class="dtag">Maitama</span><span class="dtag">Asokoro</span><span class="dtag">Garki</span></div></div>
+      <div class="mcard-wm">B2C</div>
+    </div>
+    <div class="mcard mcard-b2b reveal">
+      <div class="mcard-label">B2B · Restaurants & Caterers</div>
+      <div class="mcard-title">High-Volume Stability</div>
+      <div class="mcard-desc">Large, reliable order volumes from restaurants, hotels, and catering companies who need consistent, traceable supply — and are willing to pay a premium for it. High margins, long contracts.</div>
+      <div class="mtags"><span class="mtag">High Volume</span><span class="mtag">Premium Pricing</span><span class="mtag">Long Contracts</span></div>
+      <div class="districts"><div class="dlabel">Phase 1 targets</div><div class="dlist"><span class="dtag">Boutique hotels</span><span class="dtag">Restaurants</span><span class="dtag">Catering firms</span><span class="dtag">Event kitchens</span></div></div>
+      <div class="mcard-wm">B2B</div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="section roadmap" id="roadmap">
+  <p class="s-label reveal">The Roadmap</p>
+  <h2 class="s-title reveal">Built to scale across Africa</h2>
+  <div class="phases">
+    <div class="phase reveal">
+      <div class="phase-tag">Active Now</div>
+      <div class="phase-num">Phase 01</div>
+      <h3>Abuja Alpha</h3>
+      <p>Prove the model in Nigeria's capital with a tight, premium pilot. Build the operational playbook.</p>
+      <div class="milestones"><div class="milestone">50 pilot B2C subscribers</div><div class="milestone">5 B2B partners onboarded</div><div class="milestone">Premium Abuja districts locked in</div><div class="milestone">Crate logistics cycle optimised</div></div>
+    </div>
+    <div class="phase reveal">
+      <div class="phase-tag">Phase 2</div>
+      <div class="phase-num">Phase 02</div>
+      <h3>National Scale</h3>
+      <p>Expand the Hub & Spoke model to Nigeria's commercial powerhouses.</p>
+      <div class="milestones"><div class="milestone">Lagos hub launched</div><div class="milestone">Port Harcourt hub launched</div><div class="milestone">Regional farm network expanded</div><div class="milestone">Processing facility #2 operational</div></div>
+    </div>
+    <div class="phase reveal">
+      <div class="phase-tag">Phase 3</div>
+      <div class="phase-num">Phase 03</div>
+      <h3>Pan-African</h3>
+      <p>Adapt the logistics engine for regional hubs under the AfCFTA framework.</p>
+      <div class="milestones"><div class="milestone">Accra, Ghana hub</div><div class="milestone">Nairobi, Kenya hub</div><div class="milestone">AfCFTA cross-border logistics</div><div class="milestone">Pan-African farm network</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MOAT -->
+<section class="section moat">
+  <p class="s-label reveal">Competitive Advantage</p>
+  <h2 class="s-title reveal">Our moat is built into the model</h2>
+  <div class="moat-grid">
+    <div class="moat-card reveal"><div class="moat-icon">♻️</div><h4>Circular Economy Lock-in</h4><p>Reusable crates cut packaging costs, build brand visibility, and create deep loyalty through our return system.</p></div>
+    <div class="moat-card reveal"><div class="moat-icon">🔒</div><h4>Price Hedging</h4><p>Subscriptions let us lock in farm prices ahead of season, shielding customers from Nigeria's brutal food inflation.</p></div>
+    <div class="moat-card reveal"><div class="moat-icon">🚚</div><h4>Logistics Efficiency</h4><p>Bi-weekly delivery cycles radically outperform daily on-demand apps on unit economics and route consolidation.</p></div>
+    <div class="moat-card reveal"><div class="moat-icon">🌾</div><h4>Direct Farm Network</h4><p>Years of relationship-building with FCT farmer clusters creates a supply chain competitors can't replicate overnight.</p></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="join">
+  <div class="cta-inner">
+    <p class="s-label reveal">Join the Movement</p>
+    <h2 class="s-title reveal">Be first to experience <em>fresh, the GreenCrate way</em></h2>
+    <p class="cta-body reveal">We're onboarding our first 50 pilot households and 5 B2B partners in Abuja. Join the waitlist and we'll be in touch with your pilot offer.</p>
+    <div class="cta-form reveal">
+      <input type="email" placeholder="your@email.com" />
+      <button>Join Waitlist</button>
+    </div>
+    <p class="cta-note reveal">No commitment required. Abuja residents only for Phase 1.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a class="logo" href="#" style="text-decoration:none;">
+        <svg class="logo-svg" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="42" height="42" rx="10" fill="rgba(255,255,255,0.06)"/>
+          <rect x="6" y="22" width="30" height="14" rx="3" fill="#1e7a38"/>
+          <line x1="15" y1="22" x2="15" y2="36" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+          <line x1="27" y1="22" x2="27" y2="36" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+          <line x1="6" y1="29" x2="36" y2="29" stroke="rgba(255,255,255,0.3)" stroke-width="1.2"/>
+          <path d="M21 22 L21 13" stroke="#27a04a" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M21 17 C18 14 13 14 12 17 C13.5 20 18.5 19 21 17Z" fill="#4dc46a"/>
+          <path d="M21 14 C24 11 29 11 30 14 C28.5 17 23.5 16 21 14Z" fill="#27a04a"/>
+          <path d="M14 22 C14 17 28 17 28 22" stroke="#155c28" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="logo-wordmark">
+          <div class="logo-name" style="color:white;">Green<span>Crate</span></div>
+          <div class="logo-sub">Farm to Fork · Abuja</div>
+        </div>
+      </a>
+      <div class="footer-tagline">The Operating System for the African Kitchen. Farm-fresh, pot-ready, bi-weekly, zero-waste.</div>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col"><h5>Company</h5><ul><li><a href="#">About Us</a></li><li><a href="#">Our Farms</a></li><li><a href="#">How it Works</a></li><li><a href="#">Sustainability</a></li></ul></div>
+      <div class="footer-col"><h5>Products</h5><ul><li><a href="#">Household Crates</a></li><li><a href="#">Business Supply</a></li><li><a href="#">Pricing</a></li><li><a href="#">Pilot Programme</a></li></ul></div>
+      <div class="footer-col"><h5>Connect</h5><ul><li><a href="#">Contact</a></li><li><a href="#">Invest</a></li><li><a href="#">Partner with Us</a></li><li><a href="#">Careers</a></li></ul></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 GreenCrate Nigeria Ltd. All rights reserved.</div>
+    <div class="footer-loc">📍 Abuja, FCT, Nigeria</div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0, my=0, rx=0, ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+  (function animRing(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(animRing); })();
+  document.querySelectorAll('a,button,input').forEach(el => {
+    el.addEventListener('mouseenter', ()=>{ cursor.style.width='5px'; cursor.style.height='5px'; ring.style.width='48px'; ring.style.height='48px'; });
+    el.addEventListener('mouseleave', ()=>{ cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='32px'; ring.style.height='32px'; });
+  });
+  // Scroll reveal
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e,i) => { if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('visible'),i*75); obs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
